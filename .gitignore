@@ -1,5 +1,4 @@
 build/
 dist/
+dist_win/
 .DS_Store
-*.swp
-*~

@@ -11,7 +11,7 @@ permissions:
 
 jobs:
   build-macos:
-    runs-on: macos-15
+    runs-on: macos-latest
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -51,17 +51,17 @@ jobs:
           name: WaterBuddy-macOS-zip
           path: dist/WaterBuddy-macOS.zip
 
-      - name: Create or update GitHub Release v1.0-macOS
+      - name: Create or update GitHub Release v1.0
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          TAG="v1.0-macOS"
-          NOTES=$'WaterBuddy · macOS 三猫喝水桌宠（Universal Binary，支持 Apple Silicon M1–M4 与 Intel Mac，macOS 12.0+）\n\n### 下载说明\n- **WaterBuddy-macOS.dmg**：推荐下载，打开后拖入 Applications 即可。\n- **WaterBuddy-macOS.zip**：免 DMG 解压即用版。\n\n### 首次打开提示（无苹果开发者签名）\n1. 右键点击 `WaterBuddy.app` → 选择「打开」→ 再次点「打开」；\n2. 若 macOS 15+ 仍拦截：打开「系统设置 → 隐私与安全性」→ 向下滚动点「仍要打开」；\n3. 或在终端执行：`xattr -cr /Applications/WaterBuddy.app`。'
+          TAG="v1.0"
+          NOTES=$'WaterBuddy v1.0 · 三猫喝水与久坐提醒桌面宠物（Windows & macOS 双平台）\n\n### 下载包说明\n- **Windows 用户**：下载 `WaterBuddy-Windows.zip`，解压后直接双击 `WaterBuddy.exe` 即可运行（免安装）。\n- **macOS 用户（M1–M4 与 Intel Mac 通用，macOS 12.0+）**：推荐下载 `WaterBuddy-macOS.dmg` 拖入应用程序，或下载 `WaterBuddy-macOS.zip` 解压即用。\n\n### 首次打开提示（个人编译无商业签名）\n- **Windows**：若弹出蓝色提示「Windows 已保护你的电脑」，点击「更多信息」→「仍要运行」。\n- **macOS**：右键 `WaterBuddy.app` 点「打开」，或在「系统设置 → 隐私与安全性」点「仍要打开」（或终端执行 `xattr -cr /Applications/WaterBuddy.app`）。'
           if gh release view "$TAG" >/dev/null 2>&1; then
             gh release upload "$TAG" dist/WaterBuddy-macOS.dmg dist/WaterBuddy-macOS.zip --clobber
-            gh release edit "$TAG" --notes "$NOTES"
+            gh release edit "$TAG" --title "WaterBuddy v1.0 (Windows & macOS)" --notes "$NOTES"
           else
             gh release create "$TAG" dist/WaterBuddy-macOS.dmg dist/WaterBuddy-macOS.zip \
-              --title "WaterBuddy macOS v1.0" \
+              --title "WaterBuddy v1.0 (Windows & macOS)" \
               --notes "$NOTES"
           fi

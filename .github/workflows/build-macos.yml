@@ -1,0 +1,67 @@
+name: Build WaterBuddy macOS
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-macos:
+    runs-on: macos-14
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Build Universal WaterBuddy.app, DMG, and ZIP
+        run: |
+          chmod +x scripts/build_macos.sh
+          bash scripts/build_macos.sh
+
+      - name: Verify bundle & universal binary
+        run: |
+          test -d dist/WaterBuddy.app
+          test -f dist/WaterBuddy.app/Contents/MacOS/WaterBuddy
+          test -f dist/WaterBuddy.app/Contents/Info.plist
+          test -f dist/WaterBuddy.app/Contents/Resources/AppIcon.icns
+          test -f dist/WaterBuddy-macOS.dmg
+          test -f dist/WaterBuddy-macOS.zip
+          ARCHS="$(lipo -archs dist/WaterBuddy.app/Contents/MacOS/WaterBuddy)"
+          echo "Architectures: $ARCHS"
+          echo "$ARCHS" | grep -q arm64
+          echo "$ARCHS" | grep -q x86_64
+          SPRITES="$(find dist/WaterBuddy.app/Contents/Resources/sprites -name '*.png' | wc -l | tr -d ' ')"
+          ICONS="$(find dist/WaterBuddy.app/Contents/Resources/icons -name '*.png' | wc -l | tr -d ' ')"
+          echo "Sprites: $SPRITES, Icons: $ICONS"
+          test "$SPRITES" -eq 91
+          test "$ICONS" -eq 3
+
+      - name: Upload DMG artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: WaterBuddy-macOS-dmg
+          path: dist/WaterBuddy-macOS.dmg
+
+      - name: Upload ZIP artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: WaterBuddy-macOS-zip
+          path: dist/WaterBuddy-macOS.zip
+
+      - name: Create or update GitHub Release v1.0-macOS
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="v1.0-macOS"
+          NOTES=$'WaterBuddy · macOS 三猫喝水桌宠（Universal Binary，支持 Apple Silicon M1–M4 与 Intel Mac，macOS 12.0+）\n\n### 下载说明\n- **WaterBuddy-macOS.dmg**：推荐下载，打开后拖入 Applications 即可。\n- **WaterBuddy-macOS.zip**：免 DMG 解压即用版。\n\n### 首次打开提示（无苹果开发者签名）\n1. 右键点击 `WaterBuddy.app` → 选择「打开」→ 再次点「打开」；\n2. 若 macOS 15+ 仍拦截：打开「系统设置 → 隐私与安全性」→ 向下滚动点「仍要打开」；\n3. 或在终端执行：`xattr -cr /Applications/WaterBuddy.app`。'
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" dist/WaterBuddy-macOS.dmg dist/WaterBuddy-macOS.zip --clobber
+            gh release edit "$TAG" --notes "$NOTES"
+          else
+            gh release create "$TAG" dist/WaterBuddy-macOS.dmg dist/WaterBuddy-macOS.zip \
+              --title "WaterBuddy macOS v1.0" \
+              --notes "$NOTES"
+          fi

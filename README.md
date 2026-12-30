@@ -28,10 +28,10 @@
   <img src="docs/ui_overview.png" alt="喝水记录与设置界面" width="860" />
 </p>
 
-### 3. 「真·从背后掏出键盘」与收工甩回背后动画
+### 3. 趣味互动体验：1 秒撸猫 · 拖拽拎后颈皮 · 戳肚子怕痒
 
 <p align="center">
-  <img src="docs/pull_keyboard_demo.png" alt="背后掏键盘与收回动画" width="860" />
+  <img src="docs/petting_demo.png" alt="撸猫、拎后颈皮与戳肚子交互展示" width="880" />
 </p>
 
 ---

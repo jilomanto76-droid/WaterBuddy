@@ -36,7 +36,7 @@ jobs:
           SPRITES="$(find dist/WaterBuddy.app/Contents/Resources/sprites -name '*.png' | wc -l | tr -d ' ')"
           ICONS="$(find dist/WaterBuddy.app/Contents/Resources/icons -name '*.png' | wc -l | tr -d ' ')"
           echo "Sprites: $SPRITES, Icons: $ICONS"
-          test "$SPRITES" -eq 91
+          test "$SPRITES" -eq 108
           test "$ICONS" -eq 3
 
       - name: Upload DMG artifact
